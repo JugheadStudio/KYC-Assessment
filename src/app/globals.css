@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter-tight';
+
+/* Design tokens. Dark is the default. Light mode only needs a second set of these values. */
+:root {
+  --bg: #0b0d0e;
+  --surface: #171a1c;
+  --surface-info: #12222d;
+  --surface-error: #35191a;
+  --surface-success: #12281f;
+  --line: #2c3134;
+  --line-strong: #474e52;
+  --fg: #f4f6f6;
+  --muted: #a3abaf;
+  --accent: #6cc4ff;
+  --on-accent: #101314;
+  --success: #5ee6b0;
+  --danger: #ff8f87;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Tight Variable', Helvetica, Arial, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-info: var(--surface-info);
+  --color-surface-error: var(--surface-error);
+  --color-surface-success: var(--surface-success);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --radius-card: 1.5rem;
+}
+
+@layer base {
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+ol,
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+}
+
+/* One visible focus style for everything. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+h1:focus {
+  outline: none;
+}
+
+@keyframes kyc-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes kyc-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes kyc-ring {
+  from {
+    stroke-dashoffset: var(--ring-len, 100);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes kyc-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes kyc-fade {
+  from {
+    opacity: 0;
+  }
+}
+.animate-in {
+  animation: kyc-in 0.25s ease-out both;
+}
+.animate-pulse-soft {
+  animation: kyc-pulse 1.4s ease-in-out infinite;
+}
+.animate-sheet {
+  animation: kyc-sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-fade {
+  animation: kyc-fade 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(5 6 7 / 0.65);
+}
