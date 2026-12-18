@@ -1,5 +1,7 @@
 # Digital KYC Journey
 
+**Live demo:** https://kyc-assessment.vercel.app/
+
 A front-end take-home: a responsive identity-verification flow where the user picks an ID, photographs it, takes a selfie, passes a (mock) liveness check, sees a (mock) face match, reviews, submits and watches the result come in. It works on desktop, tablet and mobile, and the user can hand the journey off between devices at any step.
 
 All backend behaviour is mocked with Next.js route handlers, so there is nothing else to run.
