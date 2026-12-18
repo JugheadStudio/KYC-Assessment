@@ -141,7 +141,7 @@ ARCHITECTURE.md        Two-page architecture note
 ## Deploying to Vercel
 
 1. Import the repository into Vercel. No build settings are needed.
-2. Add an Upstash Redis database from the Vercel Marketplace and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (see `.env.example`). Without a shared store, the computer and the phone would reach different server instances and the handoff would fail.
+2. Add an Upstash Redis database from the Vercel Marketplace and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (see `.env.example`). The integration may name them `KV_REST_API_URL` and `KV_REST_API_TOKEN` instead, and the app accepts those too. Without a shared store, the computer and the phone would reach different server instances and the handoff would fail.
 3. Turn off Deployment Protection for the demo (or use the production URL), otherwise a phone scanning the QR code lands on Vercel's login page.
 
 The QR link is built from the address the page was opened on, so no base-URL setting is needed.

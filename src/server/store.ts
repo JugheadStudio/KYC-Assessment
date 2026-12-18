@@ -3,7 +3,7 @@ import 'server-only';
 /**
  * Tiny key/value store with TTL.
  * - Without env vars it keeps data in process memory (local dev).
- * - With UPSTASH_REDIS_REST_URL/TOKEN it uses Upstash Redis over REST, so all
+ * - With UPSTASH_REDIS_REST_URL/TOKEN (or Vercel KV_REST_API_URL/TOKEN) it uses Upstash Redis over REST, so all
  *   serverless instances on Vercel see the same sessions.
  * Nothing is kept longer than the TTL: the product rule is "delete everything".
  */
@@ -78,8 +78,8 @@ const g = globalThis as unknown as { __kycStore?: KV };
 
 export function getStore(): KV {
   if (!g.__kycStore) {
-    const url = process.env.UPSTASH_REDIS_REST_URL;
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
     g.__kycStore = url && token ? new UpstashKV(url, token) : new MemoryKV();
   }
   return g.__kycStore;
