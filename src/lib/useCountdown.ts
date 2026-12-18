@@ -6,7 +6,7 @@ export function useCountdown(deadline: number | null): number {
   useEffect(() => {
     if (!deadline) return;
     const tick = () => setNow(Date.now());
-    const first = setTimeout(tick, 0); // resync right away when the deadline changes
+    const first = setTimeout(tick, 0);
     const id = setInterval(tick, 1000);
     return () => {
       clearTimeout(first);

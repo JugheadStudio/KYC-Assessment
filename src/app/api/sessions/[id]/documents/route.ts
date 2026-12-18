@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { NextRequest } from 'next/server';
 import { HttpError, ok, route, latency } from '@/server/http';
-import { saveSession, spendDemo } from '@/server/sessions';
+import { deleteImage, saveImage, saveSession, spendDemo } from '@/server/sessions';
 import { authed, body, imageSchema, type RouteContext } from '@/server/route-utils';
 import { DOC_TYPES, sidesFor, type DocumentUploadResponse } from '@/lib/types';
 
@@ -25,14 +25,15 @@ export const POST = route(async (request: NextRequest, routeContext: RouteContex
   }
   // Changing document type starts the documents over.
   if (session.docType && session.docType !== input.docType) {
+    await Promise.all((['front', 'back'] as const).map((side) => deleteImage(session.id, side)));
     session.docs = {};
-    session.selfie = null;
-    session.faceMatched = false;
   }
   session.docType = input.docType;
-  session.docs[input.side] = { image: input.image, validated: false };
+  await saveImage(session.id, input.side, input.image);
+  session.docs[input.side] = { validated: false };
   // Retaking a document invalidates everything that came after it.
-  session.selfie = null;
+  if (session.hasSelfie) await deleteImage(session.id, 'selfie');
+  session.hasSelfie = false;
   session.faceMatched = false;
   await saveSession(session);
   return ok<DocumentUploadResponse>({ side: input.side });

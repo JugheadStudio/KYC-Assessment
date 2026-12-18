@@ -13,7 +13,7 @@ export function LivenessRing({ dir, phase }: { dir: Dir; phase: Phase }) {
   const len = 700;
   const stroke = phase === 'done' ? '#5ee6b0' : '#6cc4ff';
   return (
-    <div className="relative flex h-75 w-58 items-center justify-center">
+    <div className="relative flex aspect-[240/310] h-[88%] items-center justify-center">
       <svg aria-hidden="true" viewBox="0 0 240 310" className="absolute inset-0 size-full overflow-visible">
         <ellipse cx="120" cy="155" rx="112" ry="147" fill="none" stroke="#2c3134" strokeWidth="6" />
         {phase !== 'waiting' && (

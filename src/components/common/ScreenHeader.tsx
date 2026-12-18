@@ -26,7 +26,6 @@ export function ScreenHeader({ onBack, onSwitch, onHelp }: Props) {
       <div className="flex min-w-26 items-center justify-end gap-2 lg:min-w-50">
         {onSwitch && (
           <>
-            {/* Wrappers (not classes on the buttons) so display utilities never fight the button's own. */}
             <span className="lg:hidden">
               <IconButton label="Switch device" onClick={onSwitch}>
                 <Icon icon={MonitorSmartphone} size={24} />

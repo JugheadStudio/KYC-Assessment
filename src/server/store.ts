@@ -3,7 +3,7 @@ import 'server-only';
 /**
  * Tiny key/value store with TTL.
  * - Without env vars it keeps data in process memory (local dev).
- * - With UPSTASH_REDIS_REST_URL/TOKEN (or Vercel KV_REST_API_URL/TOKEN) it uses Upstash Redis over REST, so all
+ * - With UPSTASH_REDIS_REST_URL/TOKEN (or Vercel's KV_REST_API_URL/TOKEN) it uses Upstash Redis over REST, so all
  *   serverless instances on Vercel see the same sessions.
  * Nothing is kept longer than the TTL: the product rule is "delete everything".
  */

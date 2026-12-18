@@ -14,10 +14,12 @@ export const MAX_CODE_ATTEMPTS = 5;
 export const DEMO_FLAGS = ['blurry', 'expired', 'uploadfail', 'nomatch', 'reject', 'slow'] as const;
 export type DemoFlag = (typeof DEMO_FLAGS)[number];
 
+/** Photos live under their own keys (see saveImage): one value per photo keeps every write small. */
 interface StoredDoc {
-  image: string;
   validated: boolean;
 }
+
+export type ImageName = Side | 'selfie';
 
 interface SessionRecord {
   id: string;
@@ -30,7 +32,7 @@ interface SessionRecord {
   phoneConnected: boolean;
   docType: DocType | null;
   docs: Partial<Record<Side, StoredDoc>>;
-  selfie: string | null;
+  hasSelfie: boolean;
   faceMatched: boolean;
   submittedAt: number | null;
   demo: DemoFlag[];
@@ -40,6 +42,9 @@ interface SessionRecord {
 }
 
 const key = (id: string) => `session:${id}`;
+const imageKey = (id: string, name: ImageName) => `image:${id}:${name}`;
+/** Photos outlive nothing: a little longer than the session, never forever. */
+const IMAGE_TTL_S = 30 * 60;
 const codeKey = (code: string) => `code:${code}`;
 
 const hash = (text: string) => {
@@ -65,7 +70,7 @@ export async function createSession(demo: string[], device: Device) {
     phoneConnected: false,
     docType: null,
     docs: {},
-    selfie: null,
+    hasSelfie: false,
     faceMatched: false,
     submittedAt: null,
     demo: demo.filter((d): d is DemoFlag => (DEMO_FLAGS as readonly string[]).includes(d)),
@@ -105,8 +110,13 @@ export function consumeLinkSecret(session: SessionRecord, secret: string) {
 /** Persist while keeping the original expiry window rolling from last activity. */
 export const saveSession = (session: SessionRecord) => getStore().set(key(session.id), session, SESSION_TTL_S);
 
+export const saveImage = (id: string, name: ImageName, dataUrl: string) => getStore().set(imageKey(id, name), dataUrl, IMAGE_TTL_S);
+export const loadImage = (id: string, name: ImageName) => getStore().get<string>(imageKey(id, name));
+export const deleteImage = (id: string, name: ImageName) => getStore().del(imageKey(id, name));
+
 export async function deleteSession(id: string) {
-  await getStore().del(key(id));
+  const names: ImageName[] = ['front', 'back', 'selfie'];
+  await Promise.all([getStore().del(key(id)), ...names.map((name) => deleteImage(id, name))]);
 }
 
 /** True the first time a demo flag is hit, false afterwards. */
@@ -116,7 +126,8 @@ export function spendDemo(session: SessionRecord, flag: DemoFlag) {
   return true;
 }
 
-// ---- derived status ------------------------------------------------------
+
+// ---- derived status -------------------------------------------------------
 
 const PROCESSING_MS = 6000;
 const SLOW_PROCESSING_MS = 24000;
@@ -143,23 +154,29 @@ export function summarise(session: SessionRecord): SessionSummary {
     phoneConnected: session.phoneConnected,
     docType: session.docType,
     docsDone: (Object.keys(session.docs) as Side[]).filter((side) => session.docs[side]?.validated),
-    hasSelfie: !!session.selfie,
+    hasSelfie: session.hasSelfie,
     faceMatched: session.faceMatched,
     reference: status === 'verified' || status === 'rejected' ? session.reference : null,
     createdAt: session.createdAt,
   };
 }
 
-export function snapshot(session: SessionRecord): Snapshot {
+export async function snapshot(session: SessionRecord): Promise<Snapshot> {
   const docs: Snapshot['docs'] = {};
-  for (const side of ['front', 'back'] as Side[]) {
-    const doc = session.docs[side];
-    if (doc?.validated) docs[side] = doc.image;
-  }
-  return { ...summarise(session), docs, selfie: session.selfie };
+  const sides = (['front', 'back'] as Side[]).filter((side) => session.docs[side]?.validated);
+  const [selfie, ...images] = await Promise.all([
+    session.hasSelfie ? loadImage(session.id, 'selfie') : Promise.resolve(null),
+    ...sides.map((side) => loadImage(session.id, side)),
+  ]);
+  sides.forEach((side, index) => {
+    const image = images[index];
+    if (image) docs[side] = image;
+  });
+  return { ...summarise(session), docs, selfie: selfie ?? null };
 }
 
-// ---- mock "services" -------------------------------------------------------
+
+// ---- mock "services" ------------------------------------------------------
 
 export function mockValidate(session: SessionRecord, side: Side): { ok: boolean; failure?: CheckFailure } {
   if (side === 'front' && spendDemo(session, 'blurry')) return { ok: false, failure: 'blurry' };
@@ -173,7 +190,7 @@ export function mockFaceMatch(session: SessionRecord) {
 }
 
 export function markSubmitted(session: SessionRecord) {
-  if (!session.docType || !sidesFor(session.docType).every((side) => session.docs[side]?.validated) || !session.selfie || !session.faceMatched) {
+  if (!session.docType || !sidesFor(session.docType).every((side) => session.docs[side]?.validated) || !session.hasSelfie || !session.faceMatched) {
     throw new HttpError('bad_request', 'The journey is not complete yet');
   }
   if (!session.submittedAt) {
@@ -182,7 +199,8 @@ export function markSubmitted(session: SessionRecord) {
   }
 }
 
-// ---- handoff codes -----------------------------------------------------------
+
+// ---- handoff codes --------------------------------------------------------
 
 interface CodeRecord {
   sessionId: string;
@@ -213,7 +231,6 @@ export async function redeemCode(code: string, clientKey: string) {
   if (rec.attempts >= MAX_CODE_ATTEMPTS) throw new HttpError('rate_limited', 'Too many attempts. Get a new code.');
   const session = await getStore().get<SessionRecord>(key(rec.sessionId));
   if (!session) throw new HttpError('session_expired', 'This session has ended. Please start again.');
-  // Single use.
   await store.del(codeKey(code));
   await store.del(`sessioncode:${rec.sessionId}`);
   await store.del(`redeemfail:${clientKey}`);

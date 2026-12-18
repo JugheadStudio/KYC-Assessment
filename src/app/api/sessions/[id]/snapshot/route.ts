@@ -8,5 +8,5 @@ export const dynamic = 'force-dynamic';
 /** Everything captured so far, so a second device can pick up where the first stopped. */
 export const GET = route(async (request: NextRequest, routeContext: RouteContext) => {
   const session = await authed(request, routeContext);
-  return ok(snapshot(session));
+  return ok(await snapshot(session));
 });

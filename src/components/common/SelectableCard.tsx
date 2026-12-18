@@ -13,7 +13,7 @@ const card = cva('w-full border text-start transition-colors', {
       row: 'flex items-center gap-4 rounded-3xl p-4',
     },
     selected: {
-      true: 'border-2 border-accent bg-surface-info',
+      true: 'border-accent bg-surface-info shadow-[inset_0_0_0_1px_var(--accent)]',
       false: 'border-line bg-surface hover:border-line-strong',
     },
   },

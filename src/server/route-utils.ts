@@ -23,11 +23,11 @@ export async function body<T>(request: NextRequest, schema: ZodType<T>): Promise
   return parsed.data;
 }
 
-/** A compressed JPEG as a data URL. Capped so a client cannot fill the store. */
+/** A compressed JPEG as a data URL. Capped so a client cannot fill the store, and so one write stays under the store's request-size limit. */
 export const imageSchema = z
   .string()
   .startsWith('data:image/jpeg;base64,')
-  .max(1_500_000);
+  .max(800_000);
 
 export const clientKey = (request: NextRequest) =>
   request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';

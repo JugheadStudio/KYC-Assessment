@@ -75,7 +75,6 @@ ul {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 12px;
 }
 h1:focus {
   outline: none;

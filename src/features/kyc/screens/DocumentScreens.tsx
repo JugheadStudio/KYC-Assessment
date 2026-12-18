@@ -52,7 +52,6 @@ export function DocumentCaptureScreen({ context, send, chrome, phase }: ScreenPr
       aside={<Aside context={context} />}
       actions={
         <>
-          {/* Fixed-height slot so a message never pushes the buttons around. */}
           <div className="min-h-5" aria-live="polite">
             {message && <Text tone="danger" size="md" align="center">{message}</Text>}
           </div>
