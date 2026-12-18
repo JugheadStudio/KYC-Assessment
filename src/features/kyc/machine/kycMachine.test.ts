@@ -166,6 +166,17 @@ describe('kyc journey machine', () => {
     await waitFor(actor, (s) => s.matches({ journey: { documentUpload: 'docType' } }));
   });
 
+  it('keeps the waiting screen up to date while the other device makes progress', async () => {
+    const actor = start(fakeApi());
+    await toCapture(actor);
+    actor.send({ type: 'SESSION_UPDATE', summary: summary({ controller: 'desktop' }) });
+    actor.send({ type: 'SESSION_UPDATE', summary: summary({ controller: 'desktop', hasSelfie: true }) });
+    expect(actor.getSnapshot().context.summary?.faceMatched).toBe(false);
+    actor.send({ type: 'SESSION_UPDATE', summary: summary({ controller: 'desktop', hasSelfie: true, faceMatched: true }) });
+    expect(actor.getSnapshot().matches({ journey: 'remote' })).toBe(true);
+    expect(actor.getSnapshot().context.summary?.faceMatched).toBe(true);
+  });
+
   it('desktop waits for the phone to connect after scanning the QR code', async () => {
     const actor = start(fakeApi(), 'desktop');
     actor.send({ type: 'START' });

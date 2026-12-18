@@ -64,7 +64,6 @@ function Journey({ input }: { input: KycInput }) {
   const context = machineState.context;
   const isIn = machineState.matches.bind(machineState);
 
-  // ---- overlays -----------------------------------------------------------
   const warning = isIn({ session: 'warning' });
   const warningDeadline = useWarningCountdown(warning, WARNING_GRACE_MS);
   const warningLeft = useCountdown(warningDeadline);
@@ -93,6 +92,7 @@ function Journey({ input }: { input: KycInput }) {
   const chrome = { onHelp: () => setHelpOpen(true), onSwitch: canSwitch ? () => send({ type: 'OPEN_SWITCH' }) : undefined };
   const props = { context, send, chrome };
 
+  // ---- overlays ---------------------------------------------------------
   const overlays = (
     <>
       <SwitchDevicePanel phase={switchPhase} context={context} send={send} />
@@ -101,7 +101,7 @@ function Journey({ input }: { input: KycInput }) {
     </>
   );
 
-  // ---- whole-page states take priority -----------------------------------
+  // ---- whole-page states take priority ----------------------------------
   let screen: React.ReactNode = null;
   if (isIn({ session: 'expired' })) {
     screen = <SessionExpiredScreen onAgain={() => send({ type: 'START_AGAIN' })} />;

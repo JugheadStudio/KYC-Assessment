@@ -157,7 +157,7 @@ export function createKycMachine(api: Api = defaultApi) {
     type: 'parallel',
     context: initialContext,
     states: {
-      // ------------------------------------------------------------------ journey
+      // -------------------- journey ----------------------------------------
       journey: {
         initial: 'boot',
         states: {
@@ -256,6 +256,7 @@ export function createKycMachine(api: Api = defaultApi) {
                     { guard: 'isFinished', target: '#kyc.journey.complete', actions: assign({ summary: ({ event }) => event.summary }) },
                     { guard: 'isProcessing', target: '#kyc.journey.processing.waiting', actions: assign({ summary: ({ event }) => event.summary }) },
                     { guard: 'controlBack', target: '#kyc.journey.resuming' },
+                    { actions: assign({ summary: ({ event }) => event.summary }) },
                   ],
                   TAKE_BACK: 'takingBack',
                 },
@@ -297,7 +298,7 @@ export function createKycMachine(api: Api = defaultApi) {
             },
           },
 
-          // ----------------------------------------------------- document capture
+          // -------------------- document capture ---------------------------
           documentUpload: {
             initial: 'docType',
             on: { SESSION_UPDATE: { guard: 'controlLost', target: 'remote' } },
@@ -425,7 +426,7 @@ export function createKycMachine(api: Api = defaultApi) {
             },
           },
 
-          // ------------------------------------------------------------ selfie
+          // -------------------- selfie -------------------------------------
           selfieCapture: {
             initial: 'routing',
             on: {
@@ -486,7 +487,7 @@ export function createKycMachine(api: Api = defaultApi) {
             },
           },
 
-          // ---------------------------------------------- mock liveness (no real detection)
+          // -------------------- mock liveness (no real detection) ----------
           livenessCheck: {
             initial: 'left',
             on: {
@@ -549,7 +550,7 @@ export function createKycMachine(api: Api = defaultApi) {
             },
           },
 
-          // -------------------------------------------------------- after submit
+          // -------------------- after submit -------------------------------
           processing: {
             initial: 'submitting',
             entry: raise({ type: 'SUBMITTED' }),
@@ -584,7 +585,7 @@ export function createKycMachine(api: Api = defaultApi) {
         },
       },
 
-      // ------------------------------------------------------------------ session timeout
+      // -------------------- session timeout --------------------------------
       session: {
         initial: 'dormant',
         states: {
@@ -607,7 +608,7 @@ export function createKycMachine(api: Api = defaultApi) {
         },
       },
 
-      // ------------------------------------------------------------------ network
+      // -------------------- network ----------------------------------------
       network: {
         initial: 'online',
         states: {
@@ -619,7 +620,7 @@ export function createKycMachine(api: Api = defaultApi) {
         },
       },
 
-      // ------------------------------------------------------------------ switch device
+      // -------------------- switch device ----------------------------------
       device: {
         initial: 'here',
         on: { SESSION_UPDATE: { guard: 'controlLost', target: '.here' } },
