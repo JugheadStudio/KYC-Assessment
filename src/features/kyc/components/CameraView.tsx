@@ -19,6 +19,8 @@ interface Props {
   /** Shows a captured photo instead of the live feed (for the checking and failed states). */
   frozen?: string | null;
   blurredPreview?: boolean;
+  /** The blue oval edge on selfies. Turned off when another component draws its own edge on top. */
+  showOutline?: boolean;
   onDenied: () => void;
   onStateChange?: (state: CameraState) => void;
   className?: string;
@@ -31,7 +33,7 @@ const CORNERS = ['top-4 left-4 border-t-4 border-l-4 rounded-tl-2xl', 'top-4 rig
  * shows artwork instead, so the layout never changes.
  */
 export const CameraView = forwardRef<CameraHandle, Props>(function CameraView(
-  { kind, docType, side = 'front', label, tone = 'accent', frozen, blurredPreview, onDenied, className },
+  { kind, docType, side = 'front', label, tone = 'accent', frozen, blurredPreview, showOutline = true, onDenied, className },
   ref,
 ) {
   const { videoRef, state, capture } = useCamera(kind === 'selfie' ? 'user' : 'environment', onDenied);
@@ -81,13 +83,13 @@ export const CameraView = forwardRef<CameraHandle, Props>(function CameraView(
             </foreignObject>
           )}
           <rect x="-400" y="-400" width="1040" height="1110" fill="#0b0d0e" fillOpacity={live || frozen ? 0.55 : 0} mask="url(#oval-cut)" />
-          <ellipse cx="120" cy="155" rx="112" ry="147" fill="none" stroke={tone === 'danger' ? '#ff8f87' : '#6cc4ff'} strokeWidth="4" />
+          {showOutline && <ellipse cx="120" cy="155" rx="112" ry="147" fill="none" stroke={tone === 'danger' ? '#ff8f87' : '#6cc4ff'} strokeWidth="4" />}
         </svg>
       )}
 
       {state === 'unavailable' && !frozen && (
         <Text size="sm" tone="muted" align="center" className="absolute inset-x-6 bottom-4 rounded-full bg-bg/80 px-3 py-1.5">
-          No camera found. You can upload a photo instead.
+          {kind === 'selfie' ? 'No camera found. Continue on another device.' : 'No camera found. You can upload a photo instead.'}
         </Text>
       )}
     </div>

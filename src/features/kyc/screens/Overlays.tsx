@@ -119,7 +119,7 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
         <ul className="flex list-disc flex-col gap-2 ps-5 text-[15px] text-muted">
           <li>Use a plain surface and bright, even light.</li>
           <li>Fit all four corners of your ID in the frame and avoid glare.</li>
-          <li>Camera not working? You can upload a photo or switch device.</li>
+          <li>Camera not working? You can upload a photo of your ID or switch device.</li>
           <li>Nothing is saved before you submit. If you stop, everything is deleted.</li>
         </ul>
         <Text size="md">Still stuck? Email {copy.support}</Text>

@@ -49,7 +49,7 @@ export function AllowCameraScreen({ send, chrome, kind, context }: PermissionPro
 }
 
 /** The browser (or the user) blocked the camera. The way back is a settings change we cannot make for them. */
-export function CameraDeniedScreen({ send, chrome, kind }: PermissionProps) {
+export function CameraDeniedScreen({ context, send, chrome, kind }: PermissionProps) {
   const [busy, setBusy] = useState(false);
   const [stillBlocked, setStillBlocked] = useState(false);
   return (
@@ -58,7 +58,7 @@ export function CameraDeniedScreen({ send, chrome, kind }: PermissionProps) {
       onBack={() => send({ type: 'BACK' })}
       onSwitch={chrome.onSwitch}
       onHelp={chrome.onHelp}
-      title={<TitleBlock title="Camera is blocked" tone="danger" subtitle="Allow camera access to take your photo, or upload one instead." desktopAlign="center" />}
+      title={<TitleBlock title="Camera is blocked" tone="danger" subtitle={kind === 'selfie' ? 'Allow camera access to take your selfie, or continue on another device.' : 'Allow camera access to take your photo, or upload one instead.'} desktopAlign="center" />}
       actions={
         <>
           <Button
@@ -74,7 +74,15 @@ export function CameraDeniedScreen({ send, chrome, kind }: PermissionProps) {
           >
             Try again
           </Button>
-          <FilePickerButton label="Upload a photo instead" onImage={(image) => send({ type: 'PHOTO', image })} />
+          {kind === 'document' ? (
+            <FilePickerButton label="Upload a photo instead" onImage={(image) => send({ type: 'PHOTO', image })} />
+          ) : (
+            chrome.onSwitch && (
+              <Button variant="secondary" onClick={chrome.onSwitch}>
+                {context.device === 'phone' ? 'Continue on a computer' : 'Continue on my phone'}
+              </Button>
+            )
+          )}
         </>
       }
     >

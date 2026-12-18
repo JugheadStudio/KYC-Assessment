@@ -63,7 +63,7 @@ Treat this as a mock with production-shaped decisions:
 
 | Failure | Handling |
 | --- | --- |
-| Camera denied | Dedicated screen with Try again and upload fallback |
+| Camera denied | Dedicated screen with Try again. ID photos can be uploaded from files; the selfie can't, so it offers switching device |
 | Upload failure | Retry up to 3 times, then a help view (retry, upload, switch device) |
 | Verification failure | Reason shown on the step, retake, help after 3 |
 | Network loss | Offline screen on the browser event or a network error. Resumes at the same step on reconnect |

@@ -66,8 +66,8 @@ export function useCamera(facing: 'user' | 'environment', onDenied: () => void) 
   const capture = useCallback((): string | null => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return null;
-    return toJpegDataUrl(video, video.videoWidth, video.videoHeight, facing === 'user');
-  }, [facing]);
+    return toJpegDataUrl(video, video.videoWidth, video.videoHeight);
+  }, []);
 
   return { videoRef, state, capture };
 }

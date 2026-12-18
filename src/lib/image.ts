@@ -4,30 +4,26 @@ const QUALITY = 0.82;
 const MAX_DATA_URL_LENGTH = 700_000;
 
 /** Scale an image source down and encode it as a JPEG data URL (keeps uploads small). */
-export function toJpegDataUrl(source: CanvasImageSource, width: number, height: number, mirror = false): string {
+export function toJpegDataUrl(source: CanvasImageSource, width: number, height: number): string {
   // Try the normal size first, then shrink until the photo is small enough to upload.
   let edge = MAX_EDGE;
   let quality = QUALITY;
-  let dataUrl = encodeJpeg(source, width, height, mirror, edge, quality);
+  let dataUrl = encodeJpeg(source, width, height, edge, quality);
   while (dataUrl.length > MAX_DATA_URL_LENGTH && edge > 480) {
     edge = Math.round(edge * 0.8);
     quality = Math.max(0.6, quality - 0.05);
-    dataUrl = encodeJpeg(source, width, height, mirror, edge, quality);
+    dataUrl = encodeJpeg(source, width, height, edge, quality);
   }
   return dataUrl;
 }
 
-function encodeJpeg(source: CanvasImageSource, width: number, height: number, mirror: boolean, maxEdge: number, quality: number): string {
+function encodeJpeg(source: CanvasImageSource, width: number, height: number, maxEdge: number, quality: number): string {
   const scale = Math.min(1, maxEdge / Math.max(width, height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
   const canvasContext = canvas.getContext('2d');
   if (!canvasContext) throw new Error('Canvas is not available');
-  if (mirror) {
-    canvasContext.translate(canvas.width, 0);
-    canvasContext.scale(-1, 1);
-  }
   canvasContext.drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', quality);
 }

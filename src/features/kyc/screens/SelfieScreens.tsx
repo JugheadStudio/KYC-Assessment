@@ -3,7 +3,7 @@ import { Camera } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button, Icon, Text } from '@/components/ui';
 import { FaceMatchGraphic, LivenessRing, CameraView, type CameraHandle } from '@/features/kyc/components';
-import { FilePickerButton, TitleBlock } from '@/components/common';
+import { TitleBlock } from '@/components/common';
 import { StepScreen } from '@/components/layout';
 import { copy } from '../copy';
 import type { ScreenProps } from './types';
@@ -50,7 +50,11 @@ export function SelfieScreen({ context, send, chrome, busy }: ScreenProps & { bu
               >
                 Take photo
               </Button>
-              <FilePickerButton label="Camera not working? Upload a photo" onImage={(image) => send({ type: 'PHOTO', image })} variant="ghost" withIcon={false} />
+              {chrome.onSwitch && (
+                <Button variant="ghost" onClick={chrome.onSwitch}>
+                  Camera not working? Switch device
+                </Button>
+              )}
             </>
           )}
         </>
@@ -77,7 +81,7 @@ export function LivenessScreen({ send, chrome, phase }: Pick<ScreenProps, 'send'
       }
       media={
         <div className="relative">
-          <CameraView kind="selfie" label="Camera view" frozen={null} onDenied={() => undefined} className="[&_svg]:opacity-0" />
+          <CameraView kind="selfie" label="Camera view" frozen={null} showOutline={false} onDenied={() => undefined} />
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
             <LivenessRing key={dir} dir={dir} phase={done ? 'done' : 'turning'} />
           </div>

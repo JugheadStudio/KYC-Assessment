@@ -58,7 +58,7 @@ Other situations can be triggered by hand: block the camera in the browser to se
 
 ### Resilience
 
-- **Camera denied:** a dedicated screen explains how to allow it, offers Try again and "Upload a photo instead".
+- **Camera denied:** a dedicated screen explains how to allow it, offers Try again and, for the ID, "Upload a photo instead". For the selfie it offers to continue on another device, since a selfie needs a live camera.
 - **Upload failure:** the screen keeps the user's place and offers Retry. After 3 failed attempts the help view offers retry, upload from files, or switching device.
 - **Verification failure:** a rejected photo names the reason (blurry, expired, and so on) and the user retakes it. After 3 failed photos the help view appears. A failed face match offers a retake; a final "not verified" result has its own screen.
 - **Network interruption:** the browser's online/offline events and failed requests move the app to an Offline screen. On reconnect the user returns to the same step.
@@ -135,7 +135,7 @@ ARCHITECTURE.md        Two-page architecture note
 - English only.
 - The mock backend does no real image analysis, and the in-memory store resets when the server restarts.
 - A single process cannot share sessions across serverless instances, so on Vercel the Upstash store is required.
-- Camera capture uses the browser's `getUserMedia`; browsers without it fall back to file upload.
+- Camera capture uses the browser's `getUserMedia`; browsers without it can upload the ID photos from files, but the selfie always needs a live camera (continue on another device if there isn't one).
 - Test coverage focuses on the state machine (12 tests). The API routes and components are covered by manual and scripted browser runs, not unit tests.
 
 ## Deploying to Vercel
